@@ -1,0 +1,223 @@
+/* =========================================
+   1. GLOBAL RESET & LAYOUT
+   ========================================= */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #1a1a1a; 
+    margin: 0;
+    min-height: 100vh;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* =========================================
+   2. PIPELINE BACKGROUND (FIXED ANIMATION)
+   ========================================= */
+.pipeline-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #2b2b2b 0%, #1a1a1a 100%);
+}
+
+.pipeline-background svg {
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+}
+
+.pipe-path {
+    fill: none;
+    stroke: #333; 
+    stroke-width: 0.5px;
+}
+
+.pipe-flow {
+    fill: none;
+    stroke-width: 0.8px;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px #00ff88);
+    opacity: 0.9;
+}
+
+.pipe-flow:nth-of-type(2) { 
+    stroke: #00ff88;
+    stroke-dasharray: 10 60; 
+    animation: flow-70 5s linear infinite; 
+}
+
+
+.pipe-flow:nth-of-type(4) { 
+    stroke: #00ccff; /* Blue Variant */
+    stroke-dasharray: 15 80; 
+    filter: drop-shadow(0 0 4px #00ccff);
+    animation: flow-95 7s linear infinite; 
+}
+
+
+.pipe-flow:nth-of-type(6) { 
+    stroke: #00ff88; 
+    stroke-dasharray: 8 40; 
+    animation: flow-48 4s linear infinite; 
+}
+
+
+.pipe-flow:nth-of-type(8) { 
+    stroke: #00ccff;
+    stroke-dasharray: 12 70; 
+    filter: drop-shadow(0 0 4px #00ccff);
+    animation: flow-82 6s linear infinite; 
+}
+
+@keyframes flow-70 { 0% { stroke-dashoffset: 70; } 100% { stroke-dashoffset: 0; } }
+@keyframes flow-95 { 0% { stroke-dashoffset: 95; } 100% { stroke-dashoffset: 0; } }
+@keyframes flow-48 { 0% { stroke-dashoffset: 48; } 100% { stroke-dashoffset: 0; } }
+@keyframes flow-82 { 0% { stroke-dashoffset: 82; } 100% { stroke-dashoffset: 0; } }
+
+/* =========================================
+   3. VIEW 1: ENTRY PAGE (The Circle)
+   ========================================= */
+.fullscreen-center {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.5s ease;
+    z-index: 10;
+}
+
+.circle-btn {
+    width: 140px;
+    height: 140px;
+    
+    background: rgba(255, 255, 255, 0.05); 
+    border: 2px solid #00ff88;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #00ff88;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.2);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    backdrop-filter: blur(4px);
+}
+
+.circle-btn:hover {
+    transform: scale(1.2);
+    background: #00ff88;
+    color: #1a1a1a;
+    box-shadow: 0 0 30px rgba(0, 255, 136, 0.6);
+}
+
+.instruction-text {
+    margin-top: 30px;
+    color: #aaa;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* =========================================
+   4. VIEW 2: MAIN APPLICATION (The Interface)
+   ========================================= */
+.container {
+    width: 90%;
+    max-width: 800px;
+    background: rgba(255, 255, 255, 0.95); 
+    padding: 40px;
+    margin: 50px auto;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    backdrop-filter: blur(10px);
+}
+
+.hidden { display: none !important; }
+
+header { text-align: center; margin-bottom: 30px; }
+h1 { color: #1a1a1a; margin-bottom: 10px; }
+p { color: #666; }
+
+.upload-area {
+    border: 2px dashed #bbb;
+    padding: 40px;
+    text-align: center;
+    border-radius: 8px;
+    transition: 0.3s;
+    background: rgba(240, 240, 240, 0.5);
+    cursor: pointer;
+}
+
+.upload-area:hover, .upload-area.drag-over {
+    border-color: #00ff88;
+    background-color: rgba(0, 255, 136, 0.1);
+}
+
+.btn {
+    background-color: #1a1a1a;
+    color: #00ff88;
+    padding: 12px 24px;
+    border: 1px solid #00ff88;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background-color: #00ff88;
+    color: #1a1a1a;
+}
+
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #00ff88;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 20px auto;
+}
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+#loading { text-align: center; color: #555; }
+
+.module-card {
+    border-left: 4px solid #00ff88;
+    background: white;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.module-card h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    color: #333;
+}
+.module-card h3 span { 
+    color: #00aa55; 
+    font-size: 0.9em; 
+    text-transform: uppercase; 
+    margin-right: 5px;
+}
+
+ul { margin: 0; padding-left: 20px; color: #555; line-height: 1.6; }
+li { margin-bottom: 5px; }

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syllabus Extraction System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="pipeline-background">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            <path class="pipe-path" d="M10,-10 C 15,20 5,40 12,110" />
+            <path class="pipe-flow" d="M10,-10 C 15,20 5,40 12,110" />
+            
+            <path class="pipe-path" d="M30,-10 C 25,30 40,60 35,110" />
+            <path class="pipe-flow" d="M30,-10 C 25,30 40,60 35,110" />
+
+            <path class="pipe-path" d="M70,-10 C 80,10 60,50 75,110" />
+            <path class="pipe-flow" d="M70,-10 C 80,10 60,50 75,110" />
+
+            <path class="pipe-path" d="M90,-10 C 85,40 95,60 88,110" />
+            <path class="pipe-flow" d="M90,-10 C 85,40 95,60 88,110" />
+        </svg>
+    </div>
+
+    <div id="landing-view" class="fullscreen-center">
+        <div class="circle-btn" onclick="enterApp()">
+            <span>Start</span>
+        </div>
+        <p class="instruction-text">Click to Initialize System</p>
+    </div>
+
+    <div id="app-view" class="container hidden">
+        <header>
+            <h1>Syllabus Parser</h1>
+            <p>Upload your course PDF to extract modules and topics.</p>
+        </header>
+
+        <div class="upload-area" id="drop-zone">
+            <p>Drag & Drop your PDF here</p>
+            <p>or</p>
+            <input type="file" id="file-input" accept=".pdf" hidden>
+            <button class="btn" onclick="document.getElementById('file-input').click()">Browse Files</button>
+        </div>
+
+        <div id="loading" class="hidden">
+            <div class="spinner"></div>
+            <p>Parsing Modules...</p>
+        </div>
+
+        <div id="results-area" class="hidden">
+            <h2 id="course-title"></h2>
+            <div id="modules-list">
+                </div>
+            <button class="btn" onclick="location.reload()" style="margin-top: 20px;">Parse Another File</button>
+        </div>
+    </div>
+
+    <script>
+        function enterApp() {
+            const landing = document.getElementById('landing-view');
+            const app = document.getElementById('app-view');
+
+            landing.style.opacity = '0';
+            
+            setTimeout(() => {
+                landing.style.display = 'none';
+                app.classList.remove('hidden');
+                setTimeout(() => {
+                    app.style.opacity = '1';
+                }, 50);
+            }, 500);
+        }
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const loadingDiv = document.getElementById('loading');
+        const resultsArea = document.getElementById('results-area');
+        const modulesList = document.getElementById('modules-list');
+        fileInput.addEventListener('change', (e) => {
+            console.log("File input changed");
+            handleFile(e.target.files[0]);
+        });
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            console.log("File dropped");
+            handleFile(e.dataTransfer.files[0]);
+        });
+
+        async function handleFile(file) {
+            console.log("1. Inspecting file:", file);
+            if (!file || !file.name.toLowerCase().endsWith('.pdf')) {
+                alert("Please upload a valid PDF file.");
+                console.error("Validation failed: File is not a PDF");
+                return;
+            }
+
+            console.log("2. Validation passed. Preparing upload...");
+            dropZone.classList.add('hidden');
+            loadingDiv.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                console.log("3. Sending fetch request...");
+                const response = await fetch('/upload', { 
+                    method: 'POST', 
+                    body: formData 
+                });
+
+                console.log("4. Response received:", response.status);
+
+                if (!response.ok) {
+                    throw new Error(`Server returned ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log("5. Data parsed successfully:", data);
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                renderResults(data);
+            } catch (error) {
+                console.error("UPLOAD FAILED:", error);
+                alert("Upload failed: " + error.message);
+                dropZone.classList.remove('hidden');
+            } finally {
+                loadingDiv.classList.add('hidden');
+            }
+        }
+
+        function renderResults(data) {
+            document.getElementById('course-title').innerText = data.course_title || "Extracted Syllabus";
+            modulesList.innerHTML = ''; 
+
+            if (!data.modules || data.modules.length === 0) {
+                modulesList.innerHTML = '<p>No modules found. Please check the PDF format.</p>';
+                return;
+            }
+
+            data.modules.forEach(mod => {
+                const modDiv = document.createElement('div');
+                modDiv.className = 'module-card';
+                modDiv.innerHTML = `
+                    <h3><span>Module ${mod.module_number}:</span> ${mod.title}</h3>
+                    <ul>
+                        ${mod.topics && mod.topics.length > 0 
+                            ? mod.topics.map(topic => `<li>${topic}</li>`).join('') 
+                            : '<li>No topics extracted.</li>'}
+                    </ul>
+                `;
+                modulesList.appendChild(modDiv);
+            });
+            resultsArea.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
